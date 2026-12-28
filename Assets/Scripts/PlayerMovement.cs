@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 public class PlayerMovement : MonoBehaviour
 {
     [Header("Data")]
-    public static float level = 0; // current player level
+    public static int level = 0; // current player level
     public static float points = 50; // amount of player points
     public static float pointMultiplier = 1;
     public bool Playing;
@@ -75,6 +75,7 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
+        if (Time.timeScale == 0f) return;
         // defining all of the things that we will need to know
 
         Vector3 foward = transform.TransformDirection(Vector3.forward); // defining the foward direction easier
@@ -252,7 +253,7 @@ public class PlayerMovement : MonoBehaviour
         {
             if (Playing)
             {
-                points -= 3;
+                points -= level;
                 if (points <= 0)
                 {
                     Application.Quit(); // mean way of saying you lose heh
@@ -271,11 +272,11 @@ public class PlayerMovement : MonoBehaviour
 
         if (isTimeSlowed)
         {
-            Time.timeScale = slowTimeFactor; // slow down time oooh scary time slow :eyes:
+            Time.timeScale = slowTimeFactor;
         }
-        else
+        else if (Time.timeScale == slowTimeFactor)
         {
-            Time.timeScale = 1f; // set the time back to normal
+            Time.timeScale = 1f;
         }
     }
 }

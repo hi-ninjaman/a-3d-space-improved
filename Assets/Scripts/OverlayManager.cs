@@ -8,7 +8,7 @@ public class OverlayManager : MonoBehaviour
 
     void Start()
     {
-        levelText.text = Teleporter.level.ToString("0000");
+        levelText.text = PlayerMovement.level.ToString("0000");
     }
     void Update()
     {

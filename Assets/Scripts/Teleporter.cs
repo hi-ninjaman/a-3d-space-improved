@@ -9,7 +9,6 @@ public class Teleporter : MonoBehaviour
 
     public LevelGenerator levelgenerator;
 
-    public static float level = 0;
 
     public bool levelAdder;
 
@@ -29,7 +28,7 @@ public class Teleporter : MonoBehaviour
         {
             if (levelAdder)
             {
-                level += 1; // add 1 level
+                PlayerMovement.level += 1; // add 1 level
 
             }
 
