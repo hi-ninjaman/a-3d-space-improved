@@ -21,6 +21,8 @@ public class Watcher : MonoBehaviour
     public LayerMask playerLayer;
 
     private float eyeTimer;
+    public float eyeOpenTime = .75f;
+    public float eyeOpeningTime = .375f;
 
     public bool isActivated;
     public bool checking = false;
@@ -59,13 +61,13 @@ public class Watcher : MonoBehaviour
         {
             
             eyeTimer += Time.deltaTime; // add a lil every heartbeat/frame 
-            if (eyeTimer < .5)
+            if (eyeTimer < eyeOpeningTime)
             {
 
                 eye.sprite = closedEye; // set the eye to closed
                 
             }
-            else if (eyeTimer < 1f)
+            else if (eyeTimer < eyeOpenTime)
             {
                 eye.sprite = openingEye; // start opening the eye
             }

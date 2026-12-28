@@ -36,6 +36,7 @@ public class PauseMenu : MonoBehaviour
     void Start()
     {
 
+
         // these apply the upgrades to the player when the game starts.
 
         // extraJumps
@@ -48,14 +49,11 @@ public class PauseMenu : MonoBehaviour
         player.maxSlopeSpeed += 4 * moreSpeed;
         player.runSpeed += 1 * moreSpeed;
 
-        // morePoints
-        PlayerMovement.pointMultiplier += .5f * morePoints;
-
         // moreTime
         // (dealt with inside of LevelGenerator)
 
         // lessRooms
-        level.rooms -= 2 * moreRooms;
+        level.rooms -= (int)(2 * moreRooms);
 
         // more control
         player.airSteering -= 2 * moreControl;
@@ -79,9 +77,15 @@ public class PauseMenu : MonoBehaviour
     void OnPause(InputAction.CallbackContext context)
     {
         if (isPaused)
+        {
+            Time.timeScale = 1f;
             ResumeButton();
+        }
         else
+        {
+            Time.timeScale = 0f;
             Pause();
+        }
     }  
 
     public void Quit()
@@ -92,7 +96,6 @@ public class PauseMenu : MonoBehaviour
     public void Restart(string scenename)
     {
        SceneManager.LoadScene(scenename);
-       Time.timeScale = 1f;
     }
 
     void Pause()
@@ -202,11 +205,11 @@ public class PauseMenu : MonoBehaviour
             return;
         }
 
-        if (PlayerMovement.points >= 150) // checking if the player has at least 150 points
+        if (PlayerMovement.points >= 200) // checking if the player has at least 150 points
         {
             Debug.Log("bought!");
             morePoints += 1; // adds the tracking variable for the upgrade
-            PlayerMovement.points -= 150; // remove 150 points from the players inventory
+            PlayerMovement.points -= 200; // remove 200 points from the players inventory
             PlayerMovement.pointMultiplier += 1/2;
         }
     }
@@ -328,10 +331,10 @@ public class PauseMenu : MonoBehaviour
             return;
         }
 
-        if (PlayerMovement.points >= 50) // checking if the player has at least 50 points
+        if (PlayerMovement.points >= 5) // checking if the player has at least 50 points
         {
             Debug.Log("bought!");
-            PlayerMovement.points -= 50; // remove 50 points from the players inventory
+            PlayerMovement.points -= 5; // remove 50 points from the players inventory
             moreZoom += 1;
             player.zoomedFOV -= 5;// subtract 5 from the player's secondary FOV (zoom in)
         }
@@ -344,7 +347,7 @@ public class PauseMenu : MonoBehaviour
             Debug.LogError("Player reference is kinda gone gng");
             return;
         }
-        if (player.zoomedFOV <= 90)
+        if (player.zoomedFOV <= 100)
         {
         Debug.Log("sold!");
         moreZoom -= 1; // removes the tracking variable for the upgrade

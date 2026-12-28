@@ -9,8 +9,8 @@ public class LevelGenerator : MonoBehaviour
     [SerializeField] private GameObject[] specialRoomPrefabs; // list of special room prefabs
     
     // variables
-    private float count = 0; // current room amount (a tracking variable)
-    public float rooms; // desired room count
+    private int count = 0; // current room amount (a tracking variable)
+    public int rooms; // desired room count
     public GameObject EXITROOM; // the final room
     public bool active = false; // if we start generating rooms or not
     public bool testing;
@@ -19,51 +19,61 @@ public class LevelGenerator : MonoBehaviour
     public float timer = 0f;
     public float timePerLevel;
     public float initialTime;
+    public float extraTimePerTimeUpgrade;
     public bool timerEnabled = false;
     public bool isActivated;
     public TMP_Text timerText;
     public GameObject TIMER;
 
     
-    public float specialRoom1number; // which room it should show up in
+    public int specialRoom1number; // which room it should show up in
     public bool specialRoom1active = true;// to determine if
+    private bool timedOut = false;
     void Start()
     {
         if (!testing)
         {
-            rooms = Teleporter.level;
-            Debug.Log(Teleporter.level);
+            rooms = PlayerMovement.level;
+            Debug.Log(PlayerMovement.level);
         }
         GenerateFirstRoom(); // generate the first room in the sequence
         timerEnabled = true; // enable the timer
         timer += initialTime; // add the starting time
-        timer += (timePerLevel + (PauseMenu.moreTime * 3)) * rooms; // add the time per level plus the upgrade multiplied by three, then multiply that result by the amount of rooms in the level.
+        timer += (float)(timePerLevel + (PauseMenu.moreTime * extraTimePerTimeUpgrade)) * rooms; // add the time per level plus the upgrade multiplied by the extra time per upgrade value, then multiply that result by the amount of rooms in the level.
 
-        if (rooms <= specialRoom1number) // if the amount of generated rooms is greater than or equal to the requested room number
-        {
-            specialRoom1active = false; // turn on the special room if the current level
-        }
+        specialRoom1active = specialRoom1number > 0 && rooms >= specialRoom1number;
     }
 
     void Update()
     {
-        if (specialRoom1active && count != 0 && count % specialRoom1number == 0 && active)
+        if (active)
         {
-            GenerateSpecialRoom1(); // generate one of the speical rooms
-            count += 1; // add 1 to the count
+            if (count < rooms)
+            {
+                if (count >= specialRoom1number)
+                {
+                    int RandomNumber = Random.Range(1,11);
+                    if (RandomNumber > 8)
+                    {
+                        GenerateSpecialRoom1();
+                    }
+                    else
+                    {
+                        GenerateRooms();
+                    }
+                }
+                else
+                {
+                    GenerateRooms();
+                }
+                count += 1;
+            }
+            else
+            {
+                GenerateLastRoom();
+                active = false;
+            }
         }
-
-        if (count <= rooms && active) // if the count is smaller or equal to the currnet amount of rooms, and room generation is activated
-        {
-        GenerateRooms(); // generate 1 room
-        count += 1; // add 1 to the count
-        }
-
-        if (count >= rooms && active)
-        {
-            GenerateLastRoom(); // generate the final room
-            active = false; // disable room generation (stops room gen)
-        }   
 
         if (timerEnabled)
         {
@@ -72,21 +82,25 @@ public class LevelGenerator : MonoBehaviour
             timer -= Time.deltaTime; // subtract a lil every heartbeat/frame
             timer = Mathf.Max(timer, 0f); // sets the max/min of the timer to zero (i believe)
 
-            int minutes = Mathf.FloorToInt(timer / 60); // calculates the minutes
-            int seconds = Mathf.CeilToInt(timer % 60); // calculatesthe seconds
+            int totalSeconds = Mathf.CeilToInt(timer);
+            int minutes = totalSeconds / 60; // calculates the minutes
+            int seconds = totalSeconds % 60; // calculates the seconds
             timerText.text = "[" + minutes.ToString("00") + ":" + seconds.ToString("00") + "]";
-            if (timer <= 0)
+            if (timer <= 0 && !timedOut)
             {
+                timedOut = true;
+                timerEnabled = false;
                 PlayerMovement.points -= 50;
-                if (PlayerMovement.points <= 0) // if the player has no points, 
+            }
+            if (timedOut)
+            {
+                if (PlayerMovement.points <= 0)
                 {
-                    Debug.Log("kill");
-                    Application.Quit(); // quit the application (so mean lol)
+                    Application.Quit();
                 }
                 else
                 {
-                    Debug.Log("reset");
-                    SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); // reload the whole scene (gets active one and sets it to the current one the player is in)
+                    SceneManager.LoadScene("LEVEL");
                 }
             }
         }
